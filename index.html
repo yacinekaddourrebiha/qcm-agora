@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mettre à jour l’information</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Mise en page : une colonne étroite, lisible au téléphone, en-tête collant avec le compteur de sorties */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --ink: #12262d;
+  --muted: #52666e;
+  --line: #d3dde1;
+  --accent: #0b7a85;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2f1f3;
+  --warn: #b4400e;
+  --warn-soft: #fdeee4;
+  --ok: #17703f;
+  --ok-soft: #e4f3ea;
+  --bad: #a8261e;
+  --bad-soft: #fbe9e7;
+  --font-text: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Space Grotesk", "Public Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1a1f;
+    --surface: #15252c;
+    --ink: #e7eff2;
+    --muted: #9fb2ba;
+    --line: #2a3f48;
+    --accent: #4cc3cd;
+    --accent-ink: #062a2e;
+    --accent-soft: #123a40;
+    --warn: #ff9a63;
+    --warn-soft: #3a2316;
+    --ok: #6fd69b;
+    --ok-soft: #123324;
+    --bad: #ff8f86;
+    --bad-soft: #3b1a17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1a1f;
+  --surface: #15252c;
+  --ink: #e7eff2;
+  --muted: #9fb2ba;
+  --line: #2a3f48;
+  --accent: #4cc3cd;
+  --accent-ink: #062a2e;
+  --accent-soft: #123a40;
+  --warn: #ff9a63;
+  --warn-soft: #3a2316;
+  --ok: #6fd69b;
+  --ok-soft: #123324;
+  --bad: #ff8f86;
+  --bad-soft: #3b1a17;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--surface);
+  z-index: 30;
+}
+.wrap { max-width: 640px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+.top-in { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding-block: 8px; }
+.brand { min-width: 0; }
+.brand b { display: block; font-family: var(--font-head); font-size: 1rem; font-weight: 700; }
+.brand span { display: block; font-size: .78rem; color: var(--muted); letter-spacing: .02em; }
+.pill {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: .85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid transparent;
+}
+.pill.is-hit { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+
+#banner {
+  margin-top: 12px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;
+  font-weight: 600;
+}
+#banner button { flex: none; }
+
+main { padding-block: 20px 8px; display: grid; gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.intro-title { font-size: 1.6rem; }
+.lead { color: var(--muted); }
+.rules { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.rules strong { color: var(--warn); }
+.tip { font-size: .9rem; color: var(--muted); border-left: 3px solid var(--accent); padding-left: 12px; }
+
+label.f { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; }
+input[type="text"], select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  width: 100%;
+  min-width: 0;
+}
+textarea { min-height: 112px; resize: vertical; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; }
+.check input { margin-top: 4px; width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+
+button.btn {
+  font: inherit; font-weight: 700;
+  background: var(--accent); color: var(--accent-ink);
+  border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; width: 100%;
+}
+button.btn[disabled] { opacity: .45; cursor: not-allowed; }
+button.ghost { font: inherit; font-weight: 600; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sec-head h2 { font-size: 1.2rem; }
+.pts { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+legend { padding: 0; font-weight: 600; margin-bottom: 8px; }
+legend .qn { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 2px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--bg); }
+.opt input { margin-top: 3px; width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.divider { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
+
+.rec { display: grid; gap: 10px; }
+.rec + .rec { border-top: 1px solid var(--line); padding-top: 14px; }
+.rec h3 { font-size: 1rem; }
+dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: .92rem; }
+dl.kv dt { color: var(--muted); }
+dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.line-card { display: grid; gap: 8px; }
+.line-card .txt { font-size: .95rem; overflow-wrap: anywhere; }
+
+.progress { font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.msg { font-size: .92rem; font-weight: 600; color: var(--warn); }
+
+.scoregrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.score { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 2px; background: var(--bg); }
+.score span { font-size: .8rem; color: var(--muted); }
+.score b { font-family: var(--font-head); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.score.final { grid-column: 1 / -1; background: var(--accent-soft); border-color: var(--accent); }
+.score.final b { color: var(--accent); font-size: 2rem; }
+.score.pen b { color: var(--warn); }
+.marks { display: flex; flex-wrap: wrap; gap: 8px; }
+.mark { font-size: .85rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.mark.ok { background: var(--ok-soft); color: var(--ok); }
+.mark.ko { background: var(--bad-soft); color: var(--bad); }
+.mark.na { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.recap { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; min-height: 240px; line-height: 1.45; }
+.copied { font-size: .92rem; font-weight: 600; color: var(--ok); }
+.addr { font-weight: 600; user-select: all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .pill, .opt { transition: background-color .15s, border-color .15s; }
+}
+</style>
+<style>html{padding-top:env(safe-area-inset-top,0px)}body{margin:0}</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><b>Mettre à jour l’information</b><span>Bac Pro AGOrA · Activité 1.3</span></div>
+  <div id="pill" class="pill" hidden></div>
+</div></div>
+<div class="wrap">
+  <div id="banner" role="alert" hidden></div>
+  <main id="view"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Adresse e-mail du professeur, affichée dans l’écran de résultat si elle est renseignée.
+  var PROF_EMAIL = "kaddour.rebiha.yacine13@gmail.com";
+  var KEY = "agora-1-3-mise-a-jour-v1";
+
+  var QCM = [
+    { q: "Vous recevez un message d’une adresse inconnue, signé « un client », qui demande de changer son adresse de livraison. Que faites-vous en premier ?",
+      o: ["Modifier tout de suite l’adresse pour gagner du temps",
+          "Vérifier auprès du client par un canal habituel (téléphone, espace client) avant de modifier",
+          "Ignorer le message",
+          "Transférer le message à tous les services"], c: 1 },
+    { q: "Deux fiches existent pour le même client, avec le même e-mail. Que faites-vous ?",
+      o: ["Supprimer la fiche la plus ancienne",
+          "Garder les deux fiches sans rien dire",
+          "Signaler le doublon au responsable en indiquant les deux fiches",
+          "Fusionner les fiches sans prévenir personne"], c: 2 },
+    { q: "Vous venez de corriger un numéro de téléphone dans un dossier. Que faut-il enregistrer ?",
+      o: ["Rien : la nouvelle valeur suffit",
+          "La date, l’auteur de la modification et le motif",
+          "Le mot de passe du client",
+          "L’ancien numéro sur un papier posé à côté de l’ordinateur"], c: 1 },
+    { q: "Un client demande de corriger une donnée inexacte qui le concerne. Selon le RGPD :",
+      o: ["Non, seule l’entreprise décide de ce qu’elle corrige",
+          "Oui, mais seulement une fois par an",
+          "Oui, mais seulement si le client est à jour de ses paiements",
+          "C’est un droit : l’organisation doit corriger dans les meilleurs délais"], c: 3 },
+    { q: "Quel principe du RGPD interdit de garder indéfiniment les données d’un ancien client ?",
+      o: ["La portabilité des données",
+          "La limitation de la conservation",
+          "Le référencement naturel",
+          "L’anonymat obligatoire"], c: 1 },
+    { q: "L’entreprise change ses horaires d’ouverture. Où met-on l’information à jour ?",
+      o: ["Seulement sur la porte du magasin",
+          "Seulement dans le logiciel de gestion",
+          "Sur le site, la fiche en ligne de l’entreprise, les réseaux sociaux et le message d’accueil",
+          "Nulle part, tant qu’aucun client ne se plaint"], c: 2 }
+  ];
+
+  var EX1_ACTIONS = ["Corriger la donnée", "Ne rien modifier", "Signaler au responsable"];
+  var EX1 = [
+    { champ: "Adresse", fiche: "5 impasse des Mimosas, 06100 Nice", recu: "Nouvelle adresse : 21 quai des Chartrons, 33000 Bordeaux, confirmée par le client à l’accueil", c: 0 },
+    { champ: "Téléphone", fiche: "07 98 76 54 32", recu: "Numéro inchangé", c: 1 },
+    { champ: "E-mail", fiche: "k.ouali@example.com", recu: "Le client indique k.ouali@example.org, confirmé en répondant depuis cette adresse", c: 0 },
+    { champ: "Dernière commande", fiche: "14/13/2026", recu: "Aucune information reçue", c: 2 },
+    { champ: "Prospection", fiche: "Case « refus de prospection » cochée le 02/09/2026", recu: "Une promotion lui a été envoyée le 15/10/2026", c: 2 }
+  ];
+
+  var EX2_CATS = ["Aucune anomalie", "Information inexacte", "Information incomplète", "Information périmée", "Doublon"];
+  var EX2 = [
+    { id: "a", t: "DURAND Paul · 14 rue Victor Hugo, 69003 Lyon · 06 40 50 60 70 · mis à jour le 12/10/2026", c: 0 },
+    { id: "b", t: "MARTIN Léa · 9 avenue de la Gare, 3000 Lille · 06 11 22 33 44", c: 1 },
+    { id: "c", t: "BENALI Samir · adresse : (vide) · 06 55 44 33 22 · samir.benali@example.com", c: 2 },
+    { id: "d", t: "LEROY Chloé · 3 rue des Écoles, 44000 Nantes · courrier retourné le 28/10/2026 avec la mention « n’habite plus à l’adresse indiquée » · adresse inchangée dans la fiche", c: 3 },
+    { id: "e", t: "GARCIA Inès (fiche 214) et Garcia Ines (fiche 387) · même e-mail, même téléphone", c: 4 }
+  ];
+  var TOTAL_AUTO = QCM.length + EX1.length + EX2.length; // 16
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fresh() {
+    return { phase: "intro", nom: "", prenom: "", exits: [], a: {}, order: {}, t0: null, t1: null, libre1: "", libre2: "" };
+  }
+  function load() {
+    try {
+      var r = localStorage.getItem(KEY);
+      if (r) { var s = JSON.parse(r); if (s && s.phase) { return s; } }
+    } catch (e) {}
+    return fresh();
+  }
+  var state = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var view = document.getElementById("view");
+  var pill = document.getElementById("pill");
+  var banner = document.getElementById("banner");
+  var hiddenAt = null;
+  var confirmPending = false;
+
+  function shuffle(n) {
+    var a = [], i, j, k, t;
+    for (i = 0; i < n; i++) { a.push(i); }
+    for (j = n - 1; j > 0; j--) { k = Math.floor(Math.random() * (j + 1)); t = a[j]; a[j] = a[k]; a[k] = t; }
+    return a;
+  }
+  function hhmmss(ts) { return new Date(ts).toLocaleTimeString("fr-FR"); }
+
+  /* ---------- compteur de sorties ---------- */
+  function updatePill() {
+    var n = state.exits.length;
+    if (state.phase === "intro") { pill.hidden = true; return; }
+    pill.hidden = false;
+    pill.textContent = n === 0 ? "Sorties : 0" : "Sorties : " + n + " · −" + n + " pt";
+    pill.classList.toggle("is-hit", n > 0);
+  }
+  function showBanner(n, secs) {
+    banner.hidden = false;
+    banner.innerHTML = "";
+    var p = document.createElement("span");
+    p.textContent = "Sortie de la page détectée : −1 point" +
+      (secs !== null ? " (absence de " + secs + " s)" : "") + ". Total des sorties : " + n + ".";
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ghost"; b.textContent = "OK";
+    b.addEventListener("click", function () { banner.hidden = true; });
+    banner.appendChild(p); banner.appendChild(b);
+  }
+  function leave(ts) {
+    if (state.phase !== "work" || hiddenAt !== null) { return; }
+    hiddenAt = ts;
+    state.exits.push({ t: ts, d: null });
+    save(); updatePill();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (state.phase !== "work") { return; }
+    if (document.visibilityState === "hidden") {
+      leave(Date.now());
+    } else if (hiddenAt !== null) {
+      var e = state.exits[state.exits.length - 1];
+      e.d = Math.max(0, Math.round((Date.now() - hiddenAt) / 1000));
+      hiddenAt = null;
+      save(); updatePill();
+      showBanner(state.exits.length, e.d);
+    }
+  });
+  window.addEventListener("pagehide", function () { leave(Date.now()); });
+
+  /* ---------- notes ---------- */
+  function answered() {
+    var n = 0, i;
+    for (i = 0; i < QCM.length; i++) { if (state.a["q" + i] !== undefined) { n++; } }
+    for (i = 0; i < EX1.length; i++) { if (state.a["e1_" + i] !== undefined) { n++; } }
+    for (i = 0; i < EX2.length; i++) { if (state.a["e2_" + i] !== undefined) { n++; } }
+    return n;
+  }
+  function scores() {
+    var q = 0, e1 = 0, e2 = 0, i;
+    for (i = 0; i < QCM.length; i++) { if (state.a["q" + i] === QCM[i].c) { q++; } }
+    for (i = 0; i < EX1.length; i++) { if (state.a["e1_" + i] === EX1[i].c) { e1++; } }
+    for (i = 0; i < EX2.length; i++) { if (state.a["e2_" + i] === EX2[i].c) { e2++; } }
+    var sub = q + e1 + e2, n = state.exits.length;
+    return { q: q, e1: e1, e2: e2, sub: sub, n: n, net: Math.max(0, sub - n) };
+  }
+
+  /* ---------- écrans ---------- */
+  function renderIntro() {
+    view.innerHTML =
+      '<section class="card">' +
+        '<h1 class="intro-title">Mettre à jour l’information</h1>' +
+        '<p class="lead">Un QCM et trois exercices sur la mise à jour d’un dossier client. Durée prévue : 25 minutes.</p>' +
+        '<ol class="rules">' +
+          '<li>Vous êtes noté sur 20 : 16 points corrigés automatiquement, 4 points pour l’exercice 3, corrigé par votre professeur.</li>' +
+          '<li><strong>Chaque fois que vous quittez cette page, vous perdez 1 point</strong> sur les 16 points automatiques : changement d’application, écran verrouillé, autre onglet. Le compteur reste visible en haut de l’écran.</li>' +
+          '<li>À la fin, vous copiez votre récapitulatif et vous l’envoyez à votre professeur.</li>' +
+        '</ol>' +
+        '<p class="tip">Avant de commencer, activez le mode « Ne pas déranger » : une notification qui vous fait quitter la page coûte aussi un point.</p>' +
+      '</section>' +
+      '<section class="card">' +
+        '<label class="f" for="nom">Nom<input id="nom" type="text" autocomplete="off" autocapitalize="characters"></label>' +
+        '<label class="f" for="prenom">Prénom<input id="prenom" type="text" autocomplete="off" autocapitalize="words"></label>' +
+        '<label class="check" for="ok"><input id="ok" type="checkbox"><span>J’ai compris que chaque sortie de la page retire 1 point.</span></label>' +
+        '<p class="pts">Cette page n’enregistre rien en ligne. Votre nom reste sur votre téléphone jusqu’à l’envoi de votre récapitulatif.</p>' +
+        '<button id="go" class="btn" type="button" disabled>Commencer</button>' +
+      '</section>';
+    var nom = document.getElementById("nom"), prenom = document.getElementById("prenom"),
+        ok = document.getElementById("ok"), go = document.getElementById("go");
+    nom.value = state.nom || ""; prenom.value = state.prenom || "";
+    function check() { go.disabled = !(nom.value.trim() && prenom.value.trim() && ok.checked); }
+    nom.addEventListener("input", check); prenom.addEventListener("input", check); ok.addEventListener("change", check);
+    go.addEventListener("click", function () {
+      if (go.disabled) { return; }
+      state.nom = nom.value.trim(); state.prenom = prenom.value.trim();
+      state.phase = "work"; state.t0 = Date.now(); state.exits = []; state.a = {};
+      state.order = {};
+      for (var i = 0; i < QCM.length; i++) { state.order["q" + i] = shuffle(QCM[i].o.length); }
+      save(); render();
+      window.scrollTo(0, 0);
+    });
+    check();
+  }
+
+  function renderWork() {
+    var h = "", i, k;
+    h += '<section class="card"><div class="sec-head"><h2>QCM</h2><span class="pts">6 points</span></div>';
+    for (i = 0; i < QCM.length; i++) {
+      var ord = state.order["q" + i] || shuffle(QCM[i].o.length);
+      state.order["q" + i] = ord;
+      h += '<fieldset><legend><span class="qn">Question ' + (i + 1) + '</span>' + esc(QCM[i].q) + '</legend>';
+      for (k = 0; k < ord.length; k++) {
+        var idx = ord[k], id = "q" + i + "_" + idx;
+        h += '<label class="opt" for="' + id + '"><input type="radio" name="q' + i + '" id="' + id + '" value="' + idx + '"' +
+             (state.a["q" + i] === idx ? " checked" : "") + '><span>' + esc(QCM[i].o[idx]) + '</span></label>';
+      }
+      h += '</fieldset>';
+      if (i < QCM.length - 1) { h += '<hr class="divider">'; }
+    }
+    h += '</section>';
+
+    h += '<section class="card"><div class="sec-head"><h2>Exercice 1 · Le dossier de M. Ouali</h2><span class="pts">5 points</span></div>' +
+         '<p class="lead">Pour chaque champ, choisissez le geste à appliquer. Les informations reçues sont vérifiées, sauf indication contraire.</p>';
+    for (i = 0; i < EX1.length; i++) {
+      h += '<div class="line-card"><h3>' + esc(EX1[i].champ) + '</h3>' +
+           '<dl class="kv"><dt>Dans la fiche</dt><dd>' + esc(EX1[i].fiche) + '</dd><dt>Information reçue</dt><dd>' + esc(EX1[i].recu) + '</dd></dl>' +
+           '<select id="e1_' + i + '" aria-label="Geste pour ' + esc(EX1[i].champ) + '"><option value="">Choisir un geste</option>';
+      for (k = 0; k < EX1_ACTIONS.length; k++) {
+        h += '<option value="' + k + '"' + (state.a["e1_" + i] === k ? " selected" : "") + '>' + esc(EX1_ACTIONS[k]) + '</option>';
+      }
+      h += '</select></div>';
+      if (i < EX1.length - 1) { h += '<hr class="divider">'; }
+    }
+    h += '</section>';
+
+    h += '<section class="card"><div class="sec-head"><h2>Exercice 2 · Extrait du fichier clients</h2><span class="pts">5 points</span></div>' +
+         '<p class="lead">Pour chaque ligne, indiquez l’anomalie la plus évidente, ou « Aucune anomalie ».</p>';
+    for (i = 0; i < EX2.length; i++) {
+      h += '<div class="line-card"><p class="txt"><strong>Ligne ' + esc(EX2[i].id) + '.</strong> ' + esc(EX2[i].t) + '</p>' +
+           '<select id="e2_' + i + '" aria-label="Anomalie ligne ' + esc(EX2[i].id) + '"><option value="">Choisir une réponse</option>';
+      for (k = 0; k < EX2_CATS.length; k++) {
+        h += '<option value="' + k + '"' + (state.a["e2_" + i] === k ? " selected" : "") + '>' + esc(EX2_CATS[k]) + '</option>';
+      }
+      h += '</select></div>';
+      if (i < EX2.length - 1) { h += '<hr class="divider">'; }
+    }
+    h += '</section>';
+
+    h += '<section class="card"><div class="sec-head"><h2>Exercice 3 · Mise en situation</h2><span class="pts">4 points, corrigé par le professeur</span></div>' +
+         '<p class="lead">Mme Bernard vous écrit : « J’ai déménagé le 1er novembre. Ma nouvelle adresse est 8 allée des Pins, 69003 Lyon. Pouvez-vous mettre mon dossier à jour ? »</p>' +
+         '<label class="f" for="e3a">Votre réponse à Mme Bernard (3 à 5 lignes)<textarea id="e3a"></textarea></label>' +
+         '<label class="f" for="e3b">La note que vous inscrivez dans son dossier (date, action, motif)<textarea id="e3b"></textarea></label>' +
+         '</section>';
+
+    h += '<section class="card"><p id="progress" class="progress"></p><p id="msg" class="msg" hidden></p>' +
+         '<button id="finish" class="btn" type="button">Terminer et voir mon résultat</button></section>';
+    view.innerHTML = h;
+    document.getElementById("e3a").value = state.libre1 || "";
+    document.getElementById("e3b").value = state.libre2 || "";
+    document.getElementById("finish").addEventListener("click", finish);
+    updateProgress();
+  }
+  function updateProgress() {
+    var p = document.getElementById("progress");
+    if (p) { p.textContent = "Réponses données : " + answered() + " sur " + TOTAL_AUTO + " (hors exercice 3)"; }
+  }
+  function finish() {
+    var left = TOTAL_AUTO - answered();
+    var msg = document.getElementById("msg"), btn = document.getElementById("finish");
+    if (left > 0 && !confirmPending) {
+      confirmPending = true;
+      msg.hidden = false;
+      msg.textContent = left + (left > 1 ? " questions n’ont pas de réponse." : " question n’a pas de réponse.") + " Appuyez de nouveau pour terminer quand même.";
+      btn.textContent = "Terminer quand même";
+      return;
+    }
+    if (document.visibilityState === "hidden") { return; }
+    state.phase = "result"; state.t1 = Date.now();
+    save(); banner.hidden = true; render();
+    window.scrollTo(0, 0);
+  }
+
+  function mark(ok) { return ok ? '<span class="mark ok">juste</span>' : '<span class="mark ko">faux</span>'; }
+  function buildRecap(s) {
+    var L = [], i, dur = state.t1 && state.t0 ? Math.max(1, Math.round((state.t1 - state.t0) / 60000)) : null;
+    L.push("ACTIVITÉ 1.3 · METTRE À JOUR L’INFORMATION · 1re Bac Pro AGOrA");
+    L.push("Élève : " + state.nom.toUpperCase() + " " + state.prenom);
+    L.push("Date : " + new Date(state.t1 || Date.now()).toLocaleDateString("fr-FR") + " · début " + hhmmss(state.t0 || Date.now()) +
+           " · fin " + hhmmss(state.t1 || Date.now()) + (dur ? " · durée " + dur + " min" : ""));
+    L.push("");
+    L.push("QCM : " + s.q + "/" + QCM.length + " · Exercice 1 : " + s.e1 + "/" + EX1.length + " · Exercice 2 : " + s.e2 + "/" + EX2.length);
+    L.push("Sous-total automatique : " + s.sub + "/" + TOTAL_AUTO);
+    L.push("Sorties de la page : " + s.n + " → −" + s.n + " point" + (s.n > 1 ? "s" : ""));
+    L.push("Note automatique après pénalité : " + s.net + "/" + TOTAL_AUTO);
+    L.push("Exercice 3 : à noter par le professeur (/4)");
+    if (state.exits.length) {
+      L.push("Détail des sorties : " + state.exits.map(function (e) {
+        return hhmmss(e.t) + (e.d !== null ? " (absent " + e.d + " s)" : " (retour non enregistré)");
+      }).join(" ; "));
+    }
+    L.push("");
+    L.push("--- QCM ---");
+    for (i = 0; i < QCM.length; i++) {
+      var a = state.a["q" + i];
+      L.push("Q" + (i + 1) + " : " + (a === undefined ? "(sans réponse)" : QCM[i].o[a]) + " [" + (a === QCM[i].c ? "juste" : "faux") + "]");
+    }
+    L.push("");
+    L.push("--- Exercice 1 · M. Ouali ---");
+    for (i = 0; i < EX1.length; i++) {
+      var b = state.a["e1_" + i];
+      L.push(EX1[i].champ + " : " + (b === undefined ? "(sans réponse)" : EX1_ACTIONS[b]) + " [" + (b === EX1[i].c ? "juste" : "faux") + "]");
+    }
+    L.push("");
+    L.push("--- Exercice 2 · Extrait du fichier ---");
+    for (i = 0; i < EX2.length; i++) {
+      var c = state.a["e2_" + i];
+      L.push("Ligne " + EX2[i].id + " : " + (c === undefined ? "(sans réponse)" : EX2_CATS[c]) + " [" + (c === EX2[i].c ? "juste" : "faux") + "]");
+    }
+    L.push("");
+    L.push("--- Exercice 3 · Mise en situation ---");
+    L.push("Réponse à Mme Bernard :");
+    L.push(state.libre1 && state.libre1.trim() ? state.libre1.trim() : "(vide)");
+    L.push("");
+    L.push("Note dans le dossier :");
+    L.push(state.libre2 && state.libre2.trim() ? state.libre2.trim() : "(vide)");
+    return L.join("\n");
+  }
+
+  function renderResult() {
+    var s = scores(), i, h = "";
+    h += '<section class="card"><h1 class="intro-title">Résultat de ' + esc(state.prenom) + ' ' + esc(state.nom.toUpperCase()) + '</h1>' +
+         '<div class="scoregrid">' +
+           '<div class="score"><span>QCM</span><b>' + s.q + '/' + QCM.length + '</b></div>' +
+           '<div class="score"><span>Exercice 1</span><b>' + s.e1 + '/' + EX1.length + '</b></div>' +
+           '<div class="score"><span>Exercice 2</span><b>' + s.e2 + '/' + EX2.length + '</b></div>' +
+           '<div class="score"><span>Sous-total</span><b>' + s.sub + '/' + TOTAL_AUTO + '</b></div>' +
+           '<div class="score pen"><span>Sorties de la page</span><b>−' + s.n + '</b></div>' +
+           '<div class="score final"><span>Note automatique après pénalité</span><b>' + s.net + '/' + TOTAL_AUTO + '</b></div>' +
+         '</div>' +
+         '<p class="pts">L’exercice 3 (4 points) sera noté par votre professeur.</p></section>';
+
+    h += '<section class="card"><h2>Détail</h2>';
+    h += '<div class="rec"><h3>QCM</h3><div class="marks">';
+    for (i = 0; i < QCM.length; i++) {
+      var a = state.a["q" + i];
+      h += a === undefined ? '<span class="mark na">Q' + (i + 1) + ' · sans réponse</span>' : '<span class="mark ' + (a === QCM[i].c ? "ok" : "ko") + '">Q' + (i + 1) + ' · ' + (a === QCM[i].c ? "juste" : "faux") + '</span>';
+    }
+    h += '</div></div><div class="rec"><h3>Exercice 1</h3><div class="marks">';
+    for (i = 0; i < EX1.length; i++) {
+      var b = state.a["e1_" + i];
+      h += b === undefined ? '<span class="mark na">' + esc(EX1[i].champ) + ' · sans réponse</span>' : '<span class="mark ' + (b === EX1[i].c ? "ok" : "ko") + '">' + esc(EX1[i].champ) + ' · ' + (b === EX1[i].c ? "juste" : "faux") + '</span>';
+    }
+    h += '</div></div><div class="rec"><h3>Exercice 2</h3><div class="marks">';
+    for (i = 0; i < EX2.length; i++) {
+      var c = state.a["e2_" + i];
+      h += c === undefined ? '<span class="mark na">Ligne ' + esc(EX2[i].id) + ' · sans réponse</span>' : '<span class="mark ' + (c === EX2[i].c ? "ok" : "ko") + '">Ligne ' + esc(EX2[i].id) + ' · ' + (c === EX2[i].c ? "juste" : "faux") + '</span>';
+    }
+    h += '</div></div></section>';
+
+    h += '<section class="card"><h2>Envoyer votre récapitulatif au professeur</h2>' +
+         '<p class="lead">Vous pouvez maintenant quitter cette page sans perdre de point.</p>' +
+         '<ol class="steps"><li>Appuyez sur « Copier le récapitulatif ».</li><li>Ouvrez la messagerie indiquée par votre professeur.</li><li>Collez le texte dans le message et envoyez-le.</li></ol>' +
+         '<textarea id="recap" class="recap" readonly aria-label="Récapitulatif à envoyer"></textarea>' +
+         '<button id="copy" class="btn" type="button">Copier le récapitulatif</button>' +
+         '<p id="copied" class="copied" role="status" hidden></p>';
+    if (PROF_EMAIL) {
+      h += '<p class="pts">Adresse du professeur : <span class="addr">' + esc(PROF_EMAIL) + '</span></p>';
+    }
+    h += '</section>';
+    view.innerHTML = h;
+
+    var ta = document.getElementById("recap");
+    ta.value = buildRecap(s);
+    document.getElementById("copy").addEventListener("click", function () {
+      var done = function () {
+        var m = document.getElementById("copied");
+        m.hidden = false; m.textContent = "Récapitulatif copié. Collez-le dans votre message.";
+      };
+      var fallback = function () {
+        ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        var m = document.getElementById("copied");
+        m.hidden = false; m.textContent = "Copie automatique impossible : le texte est sélectionné, utilisez « Copier » dans le menu de votre téléphone.";
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done, fallback);
+        } else { fallback(); }
+      } catch (e) { fallback(); }
+    });
+  }
+
+  function render() {
+    updatePill();
+    if (state.phase === "work") { renderWork(); }
+    else if (state.phase === "result") { renderResult(); }
+    else { renderIntro(); }
+  }
+
+  /* ---------- saisie ---------- */
+  view.addEventListener("change", function (e) {
+    var t = e.target;
+    if (state.phase !== "work") { return; }
+    if (t.type === "radio") { state.a[t.name] = parseInt(t.value, 10); }
+    else if (t.tagName === "SELECT") {
+      if (t.value === "") { delete state.a[t.id]; } else { state.a[t.id] = parseInt(t.value, 10); }
+    } else { return; }
+    save(); updateProgress();
+  });
+  view.addEventListener("input", function (e) {
+    var t = e.target;
+    if (state.phase !== "work") { return; }
+    if (t.id === "e3a") { state.libre1 = t.value; save(); }
+    else if (t.id === "e3b") { state.libre2 = t.value; save(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
