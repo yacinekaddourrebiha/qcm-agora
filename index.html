@@ -154,6 +154,9 @@ button.btn {
   background: var(--accent); color: var(--accent-ink);
   border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; width: 100%;
 }
+.vf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vf .opt { justify-content: center; font-weight: 600; }
+textarea.short { min-height: 84px; }
 a.btn { display: block; text-align: center; text-decoration: none; font-weight: 700; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 14px 18px; }
 button.btn.alt { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
 button.btn[disabled] { opacity: .45; cursor: not-allowed; }
@@ -220,7 +223,7 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 
   // Adresse e-mail du professeur, affichée dans l’écran de résultat si elle est renseignée.
   var PROF_EMAIL = "kaddour.rebiha.yacine13@gmail.com";
-  var KEY = "agora-1-3-mise-a-jour-v1";
+  var KEY = "agora-1-3-mise-a-jour-v2";
 
   var QCM = [
     { q: "Vous recevez un message d’une adresse inconnue, signé « un client », qui demande de changer son adresse de livraison. Que faites-vous en premier ?",
@@ -272,7 +275,21 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     { id: "d", t: "LEROY Chloé · 3 rue des Écoles, 44000 Nantes · courrier retourné le 28/10/2026 avec la mention « n’habite plus à l’adresse indiquée » · adresse inchangée dans la fiche", c: 3 },
     { id: "e", t: "GARCIA Inès (fiche 214) et Garcia Ines (fiche 387) · même e-mail, même téléphone", c: 4 }
   ];
-  var TOTAL_AUTO = QCM.length + EX1.length + EX2.length; // 16
+  var VF = [
+    { t: "Quand un client change d’adresse, on peut garder l’ancienne comme adresse principale tant qu’il ne s’est pas plaint.", c: 0 },
+    { t: "Une information fiable est exacte, complète, à jour et unique.", c: 1 },
+    { t: "On peut conserver indéfiniment les données d’un ancien client, au cas où.", c: 0 },
+    { t: "Un courrier retourné avec la mention « n’habite plus à l’adresse indiquée » est un signal qu’il faut mettre à jour le dossier.", c: 1 },
+    { t: "Une fois l’adresse corrigée dans le dossier client, il n’y a rien d’autre à mettre à jour.", c: 0 },
+    { t: "Une case « accord newsletter » cochée sans date ni preuve est à signaler au responsable.", c: 1 }
+  ];
+  var RED = [
+    "Citez trois moyens par lesquels vous pouvez apprendre qu’une information d’un dossier client a changé.",
+    "Expliquez pourquoi on garde l’ancienne adresse dans l’historique au lieu de l’effacer.",
+    "Un collègue vous dit : « Ce doublon, je l’ai déjà vu, inutile de le signaler. » Que lui répondez-vous ?",
+    "Donnez un exemple de conséquence d’une information non mise à jour pour l’entreprise, et un exemple pour le client."
+  ];
+  var TOTAL_AUTO = QCM.length + VF.length + EX1.length + EX2.length; // 22
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -280,7 +297,7 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     });
   }
   function fresh() {
-    return { phase: "intro", nom: "", prenom: "", exits: [], a: {}, order: {}, t0: null, t1: null, libre1: "", libre2: "" };
+    return { phase: "intro", nom: "", prenom: "", exits: [], a: {}, order: {}, t0: null, t1: null, libre1: "", libre2: "", red: ["", "", "", ""] };
   }
   function load() {
     try {
@@ -290,6 +307,7 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     return fresh();
   }
   var state = load();
+  if (!state.red) { state.red = ["", "", "", ""]; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   var view = document.getElementById("view");
@@ -349,17 +367,19 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
   function answered() {
     var n = 0, i;
     for (i = 0; i < QCM.length; i++) { if (state.a["q" + i] !== undefined) { n++; } }
+    for (i = 0; i < VF.length; i++) { if (state.a["vf" + i] !== undefined) { n++; } }
     for (i = 0; i < EX1.length; i++) { if (state.a["e1_" + i] !== undefined) { n++; } }
     for (i = 0; i < EX2.length; i++) { if (state.a["e2_" + i] !== undefined) { n++; } }
     return n;
   }
   function scores() {
-    var q = 0, e1 = 0, e2 = 0, i;
+    var q = 0, vf = 0, e1 = 0, e2 = 0, i;
     for (i = 0; i < QCM.length; i++) { if (state.a["q" + i] === QCM[i].c) { q++; } }
+    for (i = 0; i < VF.length; i++) { if (state.a["vf" + i] === VF[i].c) { vf++; } }
     for (i = 0; i < EX1.length; i++) { if (state.a["e1_" + i] === EX1[i].c) { e1++; } }
     for (i = 0; i < EX2.length; i++) { if (state.a["e2_" + i] === EX2[i].c) { e2++; } }
-    var sub = q + e1 + e2, n = state.exits.length;
-    return { q: q, e1: e1, e2: e2, sub: sub, n: n, net: Math.max(0, sub - n) };
+    var sub = q + vf + e1 + e2, n = state.exits.length;
+    return { q: q, vf: vf, e1: e1, e2: e2, sub: sub, n: n, net: Math.max(0, sub - n) };
   }
 
   /* ---------- écrans ---------- */
@@ -367,10 +387,10 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     view.innerHTML =
       '<section class="card">' +
         '<h1 class="intro-title">Mettre à jour l’information</h1>' +
-        '<p class="lead">Un QCM et trois exercices sur la mise à jour d’un dossier client. Durée prévue : 25 minutes.</p>' +
+        '<p class="lead">Un QCM, des questions vrai ou faux, deux exercices, des questions de rédaction et une mise en situation sur la mise à jour d’un dossier client. Durée prévue : 35 minutes.</p>' +
         '<ol class="rules">' +
-          '<li>Vous êtes noté sur 20 : 16 points corrigés automatiquement, 4 points pour l’exercice 3, corrigé par votre professeur.</li>' +
-          '<li><strong>Chaque fois que vous quittez cette page, vous perdez 1 point</strong> sur les 16 points automatiques : changement d’application, écran verrouillé, autre onglet. Le compteur reste visible en haut de l’écran.</li>' +
+          '<li>Vous êtes noté sur 30 : 22 points corrigés automatiquement, 8 points (questions de rédaction et exercice 3) corrigés par votre professeur.</li>' +
+          '<li><strong>Chaque fois que vous quittez cette page, vous perdez 1 point</strong> sur les 22 points automatiques : changement d’application, écran verrouillé, autre onglet. Le compteur reste visible en haut de l’écran.</li>' +
           '<li>À la fin, vous copiez votre récapitulatif et vous l’envoyez à votre professeur.</li>' +
         '</ol>' +
         '<p class="tip">Avant de commencer, activez le mode « Ne pas déranger » : une notification qui vous fait quitter la page coûte aussi un point.</p>' +
@@ -416,6 +436,15 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     }
     h += '</section>';
 
+    h += '<section class="card"><div class="sec-head"><h2>Vrai ou faux</h2><span class="pts">6 points</span></div>';
+    for (i = 0; i < VF.length; i++) {
+      h += '<fieldset><legend><span class="qn">Affirmation ' + (i + 1) + '</span>' + esc(VF[i].t) + '</legend><div class="vf">' +
+           '<label class="opt" for="vf' + i + '_1"><input type="radio" name="vf' + i + '" id="vf' + i + '_1" value="1"' + (state.a["vf" + i] === 1 ? " checked" : "") + '><span>Vrai</span></label>' +
+           '<label class="opt" for="vf' + i + '_0"><input type="radio" name="vf' + i + '" id="vf' + i + '_0" value="0"' + (state.a["vf" + i] === 0 ? " checked" : "") + '><span>Faux</span></label></div></fieldset>';
+      if (i < VF.length - 1) { h += '<hr class="divider">'; }
+    }
+    h += '</section>';
+
     h += '<section class="card"><div class="sec-head"><h2>Exercice 1 · Le dossier de M. Ouali</h2><span class="pts">5 points</span></div>' +
          '<p class="lead">Pour chaque champ, choisissez le geste à appliquer. Les informations reçues sont vérifiées, sauf indication contraire.</p>';
     for (i = 0; i < EX1.length; i++) {
@@ -443,6 +472,13 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     }
     h += '</section>';
 
+    h += '<section class="card"><div class="sec-head"><h2>Questions de rédaction</h2><span class="pts">4 points, corrigés par le professeur</span></div>' +
+         '<p class="lead">Répondez en une à trois phrases, avec vos mots.</p>';
+    for (i = 0; i < RED.length; i++) {
+      h += '<label class="f" for="r' + i + '"><span>' + (i + 1) + '. ' + esc(RED[i]) + '</span><textarea class="short" id="r' + i + '"></textarea></label>';
+    }
+    h += '</section>';
+
     h += '<section class="card"><div class="sec-head"><h2>Exercice 3 · Mise en situation</h2><span class="pts">4 points, corrigé par le professeur</span></div>' +
          '<p class="lead">Mme Bernard vous écrit : « J’ai déménagé le 1er novembre. Ma nouvelle adresse est 8 allée des Pins, 69003 Lyon. Pouvez-vous mettre mon dossier à jour ? »</p>' +
          '<label class="f" for="e3a">Votre réponse à Mme Bernard (3 à 5 lignes)<textarea id="e3a"></textarea></label>' +
@@ -453,13 +489,14 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
          '<button id="finish" class="btn" type="button">Terminer et voir mon résultat</button></section>';
     view.innerHTML = h;
     document.getElementById("e3a").value = state.libre1 || "";
+    for (i = 0; i < RED.length; i++) { document.getElementById("r" + i).value = state.red[i] || ""; }
     document.getElementById("e3b").value = state.libre2 || "";
     document.getElementById("finish").addEventListener("click", finish);
     updateProgress();
   }
   function updateProgress() {
     var p = document.getElementById("progress");
-    if (p) { p.textContent = "Réponses données : " + answered() + " sur " + TOTAL_AUTO + " (hors exercice 3)"; }
+    if (p) { p.textContent = "Réponses données : " + answered() + " sur " + TOTAL_AUTO + " (questions notées automatiquement)"; }
   }
   function finish() {
     var left = TOTAL_AUTO - answered();
@@ -485,11 +522,11 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     L.push("Date : " + new Date(state.t1 || Date.now()).toLocaleDateString("fr-FR") + " · début " + hhmmss(state.t0 || Date.now()) +
            " · fin " + hhmmss(state.t1 || Date.now()) + (dur ? " · durée " + dur + " min" : ""));
     L.push("");
-    L.push("QCM : " + s.q + "/" + QCM.length + " · Exercice 1 : " + s.e1 + "/" + EX1.length + " · Exercice 2 : " + s.e2 + "/" + EX2.length);
+    L.push("QCM : " + s.q + "/" + QCM.length + " · Vrai ou faux : " + s.vf + "/" + VF.length + " · Exercice 1 : " + s.e1 + "/" + EX1.length + " · Exercice 2 : " + s.e2 + "/" + EX2.length);
     L.push("Sous-total automatique : " + s.sub + "/" + TOTAL_AUTO);
     L.push("Sorties de la page : " + s.n + " → −" + s.n + " point" + (s.n > 1 ? "s" : ""));
     L.push("Note automatique après pénalité : " + s.net + "/" + TOTAL_AUTO);
-    L.push("Exercice 3 : à noter par le professeur (/4)");
+    L.push("Questions de rédaction et exercice 3 : à noter par le professeur (/8)");
     if (state.exits.length) {
       L.push("Détail des sorties : " + state.exits.map(function (e) {
         return hhmmss(e.t) + (e.d !== null ? " (absent " + e.d + " s)" : " (retour non enregistré)");
@@ -500,6 +537,12 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     for (i = 0; i < QCM.length; i++) {
       var a = state.a["q" + i];
       L.push("Q" + (i + 1) + " : " + (a === undefined ? "(sans réponse)" : (compact ? (a === QCM[i].c ? "juste" : "faux") : QCM[i].o[a] + " [" + (a === QCM[i].c ? "juste" : "faux") + "]")));
+    }
+    L.push("");
+    L.push("--- Vrai ou faux ---");
+    for (i = 0; i < VF.length; i++) {
+      var v = state.a["vf" + i];
+      L.push("Affirmation " + (i + 1) + " : " + (v === undefined ? "(sans réponse)" : (v === 1 ? "Vrai" : "Faux")) + " [" + (v === VF[i].c ? "juste" : "faux") + "]");
     }
     L.push("");
     L.push("--- Exercice 1 · M. Ouali ---");
@@ -514,6 +557,13 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
       L.push("Ligne " + EX2[i].id + " : " + (c === undefined ? "(sans réponse)" : EX2_CATS[c]) + " [" + (c === EX2[i].c ? "juste" : "faux") + "]");
     }
     L.push("");
+    L.push("--- Questions de rédaction ---");
+    for (i = 0; i < RED.length; i++) {
+      var rr = state.red && state.red[i] ? state.red[i].trim() : "";
+      L.push((i + 1) + ". " + (compact ? "Réponse :" : RED[i]));
+      L.push(rr ? rr : "(vide)");
+      L.push("");
+    }
     L.push("--- Exercice 3 · Mise en situation ---");
     L.push("Réponse à Mme Bernard :");
     L.push(state.libre1 && state.libre1.trim() ? state.libre1.trim() : "(vide)");
@@ -528,19 +578,25 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     h += '<section class="card"><h1 class="intro-title">Résultat de ' + esc(state.prenom) + ' ' + esc(state.nom.toUpperCase()) + '</h1>' +
          '<div class="scoregrid">' +
            '<div class="score"><span>QCM</span><b>' + s.q + '/' + QCM.length + '</b></div>' +
+           '<div class="score"><span>Vrai ou faux</span><b>' + s.vf + '/' + VF.length + '</b></div>' +
            '<div class="score"><span>Exercice 1</span><b>' + s.e1 + '/' + EX1.length + '</b></div>' +
            '<div class="score"><span>Exercice 2</span><b>' + s.e2 + '/' + EX2.length + '</b></div>' +
            '<div class="score"><span>Sous-total</span><b>' + s.sub + '/' + TOTAL_AUTO + '</b></div>' +
            '<div class="score pen"><span>Sorties de la page</span><b>−' + s.n + '</b></div>' +
            '<div class="score final"><span>Note automatique après pénalité</span><b>' + s.net + '/' + TOTAL_AUTO + '</b></div>' +
          '</div>' +
-         '<p class="pts">L’exercice 3 (4 points) sera noté par votre professeur.</p></section>';
+         '<p class="pts">Les questions de rédaction et l’exercice 3 (8 points) seront notés par votre professeur.</p></section>';
 
     h += '<section class="card"><h2>Détail</h2>';
     h += '<div class="rec"><h3>QCM</h3><div class="marks">';
     for (i = 0; i < QCM.length; i++) {
       var a = state.a["q" + i];
       h += a === undefined ? '<span class="mark na">Q' + (i + 1) + ' · sans réponse</span>' : '<span class="mark ' + (a === QCM[i].c ? "ok" : "ko") + '">Q' + (i + 1) + ' · ' + (a === QCM[i].c ? "juste" : "faux") + '</span>';
+    }
+    h += '</div></div><div class="rec"><h3>Vrai ou faux</h3><div class="marks">';
+    for (i = 0; i < VF.length; i++) {
+      var v = state.a["vf" + i];
+      h += v === undefined ? '<span class="mark na">V/F ' + (i + 1) + ' · sans réponse</span>' : '<span class="mark ' + (v === VF[i].c ? "ok" : "ko") + '">V/F ' + (i + 1) + ' · ' + (v === VF[i].c ? "juste" : "faux") + '</span>';
     }
     h += '</div></div><div class="rec"><h3>Exercice 1</h3><div class="marks">';
     for (i = 0; i < EX1.length; i++) {
@@ -556,7 +612,7 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 
     h += '<section class="card"><h2>Envoyer votre récapitulatif au professeur</h2>' +
          '<p class="lead">Vous pouvez maintenant quitter cette page sans perdre de point.</p>' +
-         (PROF_EMAIL ? '<ol class="steps"><li>Appuyez sur « Envoyer par e-mail » : votre messagerie s’ouvre avec le message prêt.</li><li>Vérifiez le message, puis envoyez-le.</li><li>Si la messagerie ne s’ouvre pas, appuyez sur « Copier le récapitulatif » et collez le texte dans un message à votre professeur.</li></ol>' : '<ol class="steps"><li>Appuyez sur « Copier le récapitulatif ».</li><li>Ouvrez la messagerie indiquée par votre professeur.</li><li>Collez le texte dans le message et envoyez-le.</li></ol>') +
+         (PROF_EMAIL ? '<ol class="steps"><li>Appuyez sur « Envoyer par e-mail » : votre messagerie s’ouvre avec le message prêt.</li><li>Vérifiez que le message est complet, puis envoyez-le.</li><li>Si la messagerie ne s’ouvre pas, appuyez sur « Copier le récapitulatif » et collez le texte dans un message à votre professeur.</li></ol>' : '<ol class="steps"><li>Appuyez sur « Copier le récapitulatif ».</li><li>Ouvrez la messagerie indiquée par votre professeur.</li><li>Collez le texte dans le message et envoyez-le.</li></ol>') +
          '<textarea id="recap" class="recap" readonly aria-label="Récapitulatif à envoyer"></textarea>' +
          (PROF_EMAIL ? '<a id="mail" class="btn" href="#">Envoyer par e-mail à mon professeur</a>' : '') +
          '<button id="copy" class="btn alt" type="button">Copier le récapitulatif</button>' +
@@ -615,6 +671,7 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     if (state.phase !== "work") { return; }
     if (t.id === "e3a") { state.libre1 = t.value; save(); }
     else if (t.id === "e3b") { state.libre2 = t.value; save(); }
+    else if (/^r[0-3]$/.test(t.id)) { state.red[parseInt(t.id.slice(1), 10)] = t.value; save(); }
   });
 
   render();
