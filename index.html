@@ -154,6 +154,8 @@ button.btn {
   background: var(--accent); color: var(--accent-ink);
   border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; width: 100%;
 }
+a.btn { display: block; text-align: center; text-decoration: none; font-weight: 700; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 14px 18px; }
+button.btn.alt { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
 button.btn[disabled] { opacity: .45; cursor: not-allowed; }
 button.ghost { font: inherit; font-weight: 600; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
 
@@ -476,7 +478,7 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
   }
 
   function mark(ok) { return ok ? '<span class="mark ok">juste</span>' : '<span class="mark ko">faux</span>'; }
-  function buildRecap(s) {
+  function buildRecap(s, compact) {
     var L = [], i, dur = state.t1 && state.t0 ? Math.max(1, Math.round((state.t1 - state.t0) / 60000)) : null;
     L.push("ACTIVITÉ 1.3 · METTRE À JOUR L’INFORMATION · 1re Bac Pro AGOrA");
     L.push("Élève : " + state.nom.toUpperCase() + " " + state.prenom);
@@ -497,7 +499,7 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
     L.push("--- QCM ---");
     for (i = 0; i < QCM.length; i++) {
       var a = state.a["q" + i];
-      L.push("Q" + (i + 1) + " : " + (a === undefined ? "(sans réponse)" : QCM[i].o[a]) + " [" + (a === QCM[i].c ? "juste" : "faux") + "]");
+      L.push("Q" + (i + 1) + " : " + (a === undefined ? "(sans réponse)" : (compact ? (a === QCM[i].c ? "juste" : "faux") : QCM[i].o[a] + " [" + (a === QCM[i].c ? "juste" : "faux") + "]")));
     }
     L.push("");
     L.push("--- Exercice 1 · M. Ouali ---");
@@ -554,9 +556,10 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 
     h += '<section class="card"><h2>Envoyer votre récapitulatif au professeur</h2>' +
          '<p class="lead">Vous pouvez maintenant quitter cette page sans perdre de point.</p>' +
-         '<ol class="steps"><li>Appuyez sur « Copier le récapitulatif ».</li><li>Ouvrez la messagerie indiquée par votre professeur.</li><li>Collez le texte dans le message et envoyez-le.</li></ol>' +
+         (PROF_EMAIL ? '<ol class="steps"><li>Appuyez sur « Envoyer par e-mail » : votre messagerie s’ouvre avec le message prêt.</li><li>Vérifiez le message, puis envoyez-le.</li><li>Si la messagerie ne s’ouvre pas, appuyez sur « Copier le récapitulatif » et collez le texte dans un message à votre professeur.</li></ol>' : '<ol class="steps"><li>Appuyez sur « Copier le récapitulatif ».</li><li>Ouvrez la messagerie indiquée par votre professeur.</li><li>Collez le texte dans le message et envoyez-le.</li></ol>') +
          '<textarea id="recap" class="recap" readonly aria-label="Récapitulatif à envoyer"></textarea>' +
-         '<button id="copy" class="btn" type="button">Copier le récapitulatif</button>' +
+         (PROF_EMAIL ? '<a id="mail" class="btn" href="#">Envoyer par e-mail à mon professeur</a>' : '') +
+         '<button id="copy" class="btn alt" type="button">Copier le récapitulatif</button>' +
          '<p id="copied" class="copied" role="status" hidden></p>';
     if (PROF_EMAIL) {
       h += '<p class="pts">Adresse du professeur : <span class="addr">' + esc(PROF_EMAIL) + '</span></p>';
@@ -566,6 +569,12 @@ ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 
     var ta = document.getElementById("recap");
     ta.value = buildRecap(s);
+    var mail = document.getElementById("mail");
+    if (mail) {
+      mail.href = "mailto:" + PROF_EMAIL +
+        "?subject=" + encodeURIComponent("AGOrA 1.3 – " + state.nom.toUpperCase() + " " + state.prenom + " – " + s.net + "/" + TOTAL_AUTO) +
+        "&body=" + encodeURIComponent(buildRecap(s, true));
+    }
     document.getElementById("copy").addEventListener("click", function () {
       var done = function () {
         var m = document.getElementById("copied");
